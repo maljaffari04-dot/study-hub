@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Study Hub</title>
+  <meta name="description" content="A personal study dashboard: courses, focus timer, checklist and quick links.">
+  <meta name="robots" content="noindex"> <!-- keeps the site out of search results -->
+  <meta name="theme-color" content="#0b1a28">
+  <meta name="color-scheme" content="dark">
+
+  <!-- Home Screen app -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Study Hub">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <!-- An I-beam cross-section -->
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="12" />
+          <path d="M11 11h18v4.5h-6.5v9H29V29H11v-4.5h6.5v-9H11z" />
+        </svg>
+        <span>HUB</span>
+      </div>
+
+      <form class="search" id="drive-search" role="search" method="get" target="_blank" rel="noopener"
+            action="https://drive.google.com/drive/search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        <input type="search" name="q" required autocomplete="off" enterkeyhint="search"
+               placeholder="Search Google Drive" aria-label="Search Google Drive (opens in a new tab)">
+        <button class="btn btn-small" type="submit">Search</button>
+      </form>
+
+      <div class="user-chip">
+        <span class="avatar" id="user-initials" aria-hidden="true"></span>
+        <span id="user-name"></span>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <p class="notice glass" id="config-error" role="alert" hidden>
+        config.js could not be read. Check it for a missing quote or comma, then reload this page.
+      </p>
+      <noscript><p class="notice glass">Study Hub needs JavaScript turned on.</p></noscript>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">CIVIL ENGINEERING - SQU</p>
+        <h1 id="hero-title">Study Hub</h1>
+        <p class="subtitle">Your courses, focus time and today's tasks in one place.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="open-drive" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Open Google Drive</a>
+          <a class="btn" id="open-claude" href="https://claude.ai/code" target="_blank" rel="noopener">Open Claude Code</a>
+        </div>
+      </section>
+
+      <section class="panel glass" aria-labelledby="courses-title">
+        <div class="panel-head">
+          <h2 id="courses-title" tabindex="-1">Courses</h2>
+          <div class="panel-actions">
+            <button class="btn btn-small" id="courses-restore" type="button" hidden>Restore removed</button>
+            <button class="btn btn-small" id="courses-edit" type="button" aria-pressed="false" aria-label="Edit courses">Edit</button>
+            <button class="btn btn-small" id="courses-add" type="button">Add course</button>
+          </div>
+        </div>
+        <ul class="course-grid" id="course-list"></ul>
+        <p class="empty" id="courses-empty" hidden>No courses yet. Use "Add course" to add one.</p>
+      </section>
+
+      <div class="row">
+        <section class="panel glass timer" aria-labelledby="timer-title">
+          <div class="panel-head"><h2 id="timer-title">Focus timer</h2></div>
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="54" />
+              <circle class="ring-value" id="timer-ring" cx="60" cy="60" r="54" pathLength="100" />
+            </svg>
+            <div class="ring-text">
+              <span class="time" id="timer-time" role="timer" aria-label="Time left"></span>
+              <span class="muted" id="timer-state"></span>
+            </div>
+          </div>
+          <div class="timer-actions">
+            <button class="btn btn-primary" id="timer-toggle" type="button">Start</button>
+            <button class="btn" id="timer-reset" type="button">Reset</button>
+          </div>
+          <p class="muted" id="timer-sessions"></p>
+        </section>
+
+        <section class="panel glass" aria-labelledby="today-title">
+          <div class="panel-head">
+            <h2 id="today-title" tabindex="-1">Today</h2>
+            <span class="muted" id="today-count" role="status"></span>
+          </div>
+          <ul class="tasks" id="task-list"></ul>
+          <p class="empty" id="tasks-empty" hidden>Nothing on the list yet.</p>
+          <form class="task-form" id="task-form">
+            <input class="field" id="task-input" type="text" required maxlength="120" autocomplete="off"
+                   enterkeyhint="done" placeholder="Add an item" aria-label="New checklist item">
+            <button class="btn" type="submit" aria-label="Add checklist item">Add</button>
+          </form>
+          <button class="btn btn-small" id="tasks-restore" type="button" hidden>Restore removed</button>
+        </section>
+
+        <section class="panel glass links-panel" aria-labelledby="links-title">
+          <div class="panel-head"><h2 id="links-title">Quick links</h2></div>
+          <ul class="links" id="quick-links"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="course-dialog" aria-labelledby="course-dialog-title">
+    <form id="course-form" novalidate>
+      <h2 id="course-dialog-title"></h2>
+      <label for="course-name">Course name</label>
+      <input class="field" id="course-name" type="text" maxlength="80" autocomplete="off" aria-describedby="course-error">
+      <label for="course-url">Google Drive folder link (optional)</label>
+      <input class="field" id="course-url" type="text" inputmode="url" autocapitalize="off" autocorrect="off"
+             spellcheck="false" autocomplete="off" placeholder="https://drive.google.com/drive/folders/..."
+             aria-describedby="course-error">
+      <p class="form-error" id="course-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn" id="course-cancel" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden>
+    <span id="toast-text"></span>
+    <button class="btn btn-small" id="toast-undo" type="button">Undo</button>
+  </div>
+  <div class="visually-hidden" id="announcer" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/drive.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/courses.js"></script>
+  <script src="js/checklist.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
