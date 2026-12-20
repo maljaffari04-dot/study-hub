@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Study Hub</title>
-  <meta name="description" content="A personal study dashboard: courses, focus timer, checklist and quick links.">
+  <title>My Hub</title>
+  <meta name="claude:search" content="A personal hub on a snowy mountain photo. Switch between whole Drive, university, and personal spaces, browse and search Google Drive, see upcoming calendar events, open Notion pages, tick off a to-do list and run a focus timer. Also called a dashboard, start page or study hub.">
+  <script>document.documentElement.classList.add("is-loading");</script>
+  <meta name="description" content="A personal dashboard for Google Drive: folders, focus timer, checklist and quick links.">
   <meta name="robots" content="noindex"> <!-- keeps the site out of search results -->
   <meta name="theme-color" content="#0b1a28">
   <meta name="color-scheme" content="dark">
@@ -15,7 +17,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Study Hub">
+  <meta name="apple-mobile-web-app-title" content="My Hub">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,12 +69,12 @@
       <p class="notice glass" id="config-error" role="alert" hidden>
         config.js could not be read. Check it for a missing quote or comma, then reload this page.
       </p>
-      <noscript><p class="notice glass">Study Hub needs JavaScript turned on.</p></noscript>
+      <noscript><p class="notice glass">This page needs JavaScript turned on.</p></noscript>
 
       <section class="stage" id="stage" aria-labelledby="hero-title">
         <canvas class="snow" id="snow" aria-hidden="true"></canvas>
-        <p class="eyebrow">CIVIL ENGINEERING - SQU</p>
-        <h1 id="hero-title">Study Hub</h1>
+        <p class="eyebrow" id="space-label"></p>
+        <h1 id="hero-title">My Hub</h1>
         <p class="scene-text" id="scene-text"></p>
         <div class="hero-actions">
           <span id="scene-action"></span>
@@ -93,17 +95,19 @@
         </div>
       </section>
 
-      <section class="panel glass courses" aria-labelledby="courses-title">
+      <section class="panel glass folders" aria-labelledby="folders-title">
         <div class="panel-head">
-          <h2 id="courses-title" tabindex="-1">Courses</h2>
+          <h2 class="visually-hidden" id="folders-title" tabindex="-1">Folders</h2>
+          <div class="spaces" id="space-list" role="group" aria-label="Spaces"></div>
           <div class="panel-actions">
-            <button class="btn btn-small" id="courses-restore" type="button" hidden>Restore removed</button>
-            <button class="btn btn-small" id="courses-edit" type="button" aria-pressed="false" aria-label="Edit courses">Edit</button>
-            <button class="btn btn-small" id="courses-add" type="button">Add course</button>
+            <button class="btn btn-small" id="folders-restore" type="button" hidden>Restore removed</button>
+            <button class="btn btn-small" id="folders-edit" type="button" aria-pressed="false" aria-label="Edit folders">Edit</button>
+            <button class="btn btn-small" id="folders-add" type="button">Add folder</button>
           </div>
         </div>
-        <ul class="course-grid" id="course-list"></ul>
-        <p class="empty" id="courses-empty" hidden>No courses yet. Use "Add course" to add one.</p>
+        <dl class="stats" id="space-stats" aria-label="Project stats" hidden></dl>
+        <ul class="folder-grid" id="folder-list"></ul>
+        <p class="empty" id="folders-empty" hidden>No folders here yet. Tap "Add folder" and paste a folder's link from Google Drive.</p>
       </section>
 
       <div class="side">
@@ -134,8 +138,14 @@
         <section class="panel glass today" aria-labelledby="today-title">
           <div class="panel-head">
             <h2 id="today-title" tabindex="-1">Today</h2>
+            <div class="spaces" id="tabs" role="group" aria-label="Show" hidden>
+              <button class="space" type="button" data-tab="calendar">Calendar</button>
+              <button class="space" type="button" data-tab="today">To do</button>
+              <button class="space" type="button" data-tab="notion">Notion</button>
+            </div>
             <span class="muted" id="today-count" role="status"></span>
           </div>
+          <div id="tab-today">
           <div class="progress" aria-hidden="true"><span id="today-bar"></span></div>
           <ul class="tasks" id="task-list"></ul>
           <p class="empty" id="tasks-empty" hidden>Nothing on the list yet.</p>
@@ -145,6 +155,24 @@
             <button class="btn" type="submit" aria-label="Add checklist item">Add</button>
           </form>
           <button class="btn btn-small" id="tasks-restore" type="button" hidden>Restore removed</button>
+          </div>
+
+          <!-- Filled in only inside Claude: see js/live.js -->
+          <div class="tab-scroll" id="tab-calendar" hidden>
+            <div id="calendar-list"></div>
+            <p class="empty" id="calendar-status" role="status">Loading...</p>
+            <button class="btn btn-small" id="calendar-retry" type="button" hidden>Try again</button>
+          </div>
+          <div class="tab-scroll" id="tab-notion" hidden>
+            <form class="task-form notion-form" id="notion-form" role="search">
+              <input class="field" id="notion-query" type="search" autocomplete="off" enterkeyhint="search"
+                     placeholder="Search Notion" aria-label="Search Notion">
+              <button class="btn" type="submit" aria-label="Search Notion">Go</button>
+            </form>
+            <ul class="files" id="notion-list"></ul>
+            <p class="empty" id="notion-status" role="status">Loading...</p>
+            <button class="btn btn-small" id="notion-retry" type="button" hidden>Try again</button>
+          </div>
         </section>
       </div>
 
@@ -159,21 +187,38 @@
     </footer>
   </div>
 
-  <dialog class="dialog" id="course-dialog" aria-labelledby="course-dialog-title">
-    <form id="course-form" novalidate>
-      <h2 id="course-dialog-title"></h2>
-      <label for="course-name">Course name</label>
-      <input class="field" id="course-name" type="text" maxlength="80" autocomplete="off" aria-describedby="course-error">
-      <label for="course-url">Google Drive folder link (optional)</label>
-      <input class="field" id="course-url" type="text" inputmode="url" autocapitalize="off" autocorrect="off"
+  <dialog class="dialog" id="folder-dialog" aria-labelledby="folder-dialog-title">
+    <form id="folder-form" novalidate>
+      <h2 id="folder-dialog-title"></h2>
+      <label for="folder-name">Name</label>
+      <input class="field" id="folder-name" type="text" maxlength="80" autocomplete="off" aria-describedby="folder-error">
+      <label for="folder-url">Google Drive link (optional)</label>
+      <input class="field" id="folder-url" type="text" inputmode="url" autocapitalize="off" autocorrect="off"
              spellcheck="false" autocomplete="off" placeholder="https://drive.google.com/drive/folders/..."
-             aria-describedby="course-error">
-      <p class="form-error" id="course-error" role="alert"></p>
+             aria-describedby="folder-error">
+      <p class="form-error" id="folder-error" role="alert"></p>
       <div class="dialog-actions">
-        <button class="btn" id="course-cancel" type="button">Cancel</button>
+        <button class="btn" id="folder-cancel" type="button">Cancel</button>
         <button class="btn btn-primary" type="submit">Save</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="dialog files-dialog" id="files-dialog" aria-labelledby="files-title">
+    <div class="files-head">
+      <button class="icon-btn" id="files-back" type="button" aria-label="Back">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6" /></svg>
+      </button>
+      <h2 id="files-title" tabindex="-1"></h2>
+      <a class="btn btn-small" id="files-open" target="_blank" rel="noopener" href="https://drive.google.com/drive/my-drive">Open in Drive</a>
+      <button class="btn btn-small" id="files-close" type="button">Close</button>
+    </div>
+    <div class="files-body">
+      <ul class="files" id="files-list"></ul>
+      <p class="empty" id="files-status" role="status"></p>
+      <button class="btn btn-small" id="files-retry" type="button" hidden>Try again</button>
+      <button class="btn btn-small" id="files-more" type="button" hidden>Show more</button>
+    </div>
   </dialog>
 
   <dialog class="dialog" id="link-dialog" aria-labelledby="link-title">
@@ -196,9 +241,9 @@
     </div>
 
     <div id="link-pc">
-      <p class="dialog-text">On your iPad or phone, open Study Hub, tap <strong>Link devices</strong> and type this code:</p>
+      <p class="dialog-text">On your iPad or phone, open the hub, tap <strong>Link devices</strong> and type this code:</p>
       <p class="link-code" id="link-code"></p>
-      <p class="dialog-text">Keep Study Hub open here. The first time something opens from your iPad, this browser may
+      <p class="dialog-text">Keep the hub open here. The first time something opens from your iPad, this browser may
         block it. Click the pop-up icon in the address bar and choose to always allow it.</p>
       <p class="dialog-text">Anyone with this code can change your hub and open web pages on this PC, so keep it private.</p>
     </div>
@@ -218,7 +263,7 @@
   </dialog>
 
   <div class="toast" id="blocked" role="alert" hidden>
-    <span>Your browser blocked a new tab. Allow pop-ups for this page, or open it here:</span>
+    <span id="blocked-text">Your browser blocked a new tab. Allow pop-ups for this page, or open it here:</span>
     <a class="btn btn-small btn-primary" id="blocked-link" target="_blank" rel="noopener" href="#"></a>
     <button class="btn btn-small" id="blocked-close" type="button">Close</button>
   </div>
@@ -233,12 +278,15 @@
   <script src="js/store.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/ui.js"></script>
-  <script src="js/courses.js"></script>
+  <script src="js/folders.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/snow.js"></script>
   <script src="js/checklist.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/remote.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/live-drive.js"></script>
+  <script src="js/live-agenda.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

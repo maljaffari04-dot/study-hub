@@ -5,12 +5,13 @@ window.Hub = {};
 Hub.store = (() => {
   const KEY = "study-hub:v1";
   const defaults = () => ({
-    courses: { added: [], removed: [], edited: {} },
+    courses: { added: [], removed: [], edited: {} }, // the folders; named before there were spaces
     tasks: { added: [], removed: [], edited: {} },
     ticks: { date: "", ids: [] },
     timer: { endAt: null, remainingMs: null }, // both null: not started
     sessions: {}, // finished focus sessions per day, e.g. { "2026-3-9": 2 }
-    scene: "home", // the photo on screen: "home" or a course ID
+    space: "", // the open space; empty means the first one
+    scene: "home", // the photo on screen: "home" or a folder ID
   });
 
   let data = defaults();
@@ -21,6 +22,7 @@ Hub.store = (() => {
     const full = { ...defaults(), ...saved };
     const { date, count } = full.sessions;
     if (date !== undefined) full.sessions = date ? { [date]: count } : {};
+    for (const folder of full.courses.added) folder.space ??= "University"; // from before there were spaces
     return full;
   }
 

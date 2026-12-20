@@ -12,6 +12,7 @@ Hub.snow = (() => {
   let height = 0;
   let flakes = [];
   let finger = null;
+  let pen;
 
   function makeFlake(y = Math.random() * height) {
     const depth = 0.3 + Math.random() * 0.7; // near flakes are bigger, brighter and faster
@@ -23,17 +24,19 @@ Hub.snow = (() => {
     const scale = Math.min(window.devicePixelRatio || 1, 2);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    pen = canvas.getContext("2d");
     canvas.width = width * scale;
     canvas.height = height * scale;
-    canvas.getContext("2d").scale(scale, scale);
-    flakes = Array.from({ length: Math.min(130, Math.round((width * height) / 4500)) }, () => makeFlake());
+    pen.scale(scale, scale);
+    // Keep the flakes already falling, so a layout change doesn't restart the snow.
+    const count = Math.min(130, Math.round((width * height) / 4500));
+    flakes = Array.from({ length: count }, (_, i) => flakes[i] || makeFlake());
   }
 
   function draw(now) {
     frame = requestAnimationFrame(draw);
     const seconds = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const pen = $("snow").getContext("2d");
     pen.clearRect(0, 0, width, height);
     pen.fillStyle = "#e6f4ff";
     flakes.forEach((f, i) => {
@@ -47,7 +50,9 @@ Hub.snow = (() => {
       f.x += (f.vx + Math.sin(f.sway) * 14 - 10 * f.depth) * seconds;
       f.y += (22 + 48 * f.depth) * seconds;
       if (f.y > height + 5 || f.x < -20 || f.x > width + 20) flakes[i] = makeFlake(-5);
-      pen.globalAlpha = 0.15 + 0.6 * f.depth;
+      // Fade in at the top and out at the bottom.
+      const fade = Math.max(0, Math.min(1, f.y / height / 0.12, (1 - f.y / height) / 0.2));
+      pen.globalAlpha = (0.15 + 0.6 * f.depth) * fade;
       pen.beginPath();
       pen.arc(f.x, f.y, 0.7 + 2 * f.depth, 0, 6.3);
       pen.fill();

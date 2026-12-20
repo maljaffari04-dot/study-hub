@@ -44,7 +44,7 @@ Hub.timer = (() => {
     $("timer-state").textContent = running() ? "Focusing" : paused ? "Paused" : "Ready";
     $("timer-toggle").textContent = running() ? "Pause" : paused ? "Resume" : "Start";
     renderWeek();
-    document.title = running() ? `${time} - Study Hub` : "Study Hub";
+    document.title = running() ? `${time} - ${Hub.config.title}` : Hub.config.title;
   }
 
   /** Finished sessions for the last seven days, from your own saved history. */

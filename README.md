@@ -1,6 +1,7 @@
-# Study Hub
+# My Hub
 
-A personal study dashboard: courses, focus timer, "Today" checklist and quick links.
+A personal dashboard for your whole Google Drive, with separate spaces for university and personal projects,
+a focus timer, a "Today" checklist and quick links.
 Real winter photos fill the screen, and an iPad can control the hub on your PC.
 It is plain HTML, CSS and JavaScript, so there is nothing to install or build.
 
@@ -10,10 +11,11 @@ Everything you need is in **`config.js`**:
 
 | Setting | What it is |
 |---|---|
+| `title` | The big title and the browser tab's name |
 | `user` | The name and initials at the top right |
 | `drive` | Links for "Open Google Drive" and the search box |
 | `claudeCodeUrl` | Link for "Open Claude Code" |
-| `courses` | One line per course: its name and its Drive folder link |
+| `spaces` | The switch above the folders. Each space has a name, a label, a photo and its folders |
 | `quickLinks` | The Quick links panel |
 | `checklist` | The starting items in "Today" |
 | `clearTicksDaily` | `true` clears the ticks each new day; `false` keeps them |
@@ -26,31 +28,60 @@ To get a folder link, open the folder in Google Drive and copy the address. Past
 { name: "Hydraulics", folderUrl: "https://drive.google.com/drive/folders/XXXXXXXX" },
 ```
 
-To choose a course's photo, add `photo: "lake"` to its line. The photos are `peaks`, `bridge`, `falls`,
-`forest`, `lake` and `night`. Without it, each course gets the next one.
+To add a space, copy a whole `{ name: ..., folders: [...] },` block and change it.
+
+To choose a folder's photo, add `photo: "lake"` to its line. The photos are `peaks`, `bridge`, `falls`,
+`forest`, `lake` and `night`. Without it, each folder gets the next one.
 
 Keep the quotes and the comma at the end of each line. If the page says config.js could not be read,
 one of them is probably missing.
 
 ### Changes made on the page
 
-You can also add, edit and remove courses, and add and remove checklist items, on the page itself.
+You can also add, edit and remove folders in each space, and add and remove checklist items, on the page itself.
 These changes:
 
 - are saved only in that browser, unless you link your devices (below). On iPad, the Home Screen app
   and Safari are also separate;
-- win over `config.js` for a course you edited on the page;
+- win over `config.js` for a folder you edited on the page;
 - are lost if you clear Safari's website data. Put anything important in `config.js`.
 
-Renaming a course or item in `config.js` makes it count as a new one.
+Renaming a folder or item in `config.js` makes it count as a new one.
+
+`config.js` is public, so add folders with private names on the page instead.
+
+## The live version inside Claude
+
+The hub also runs as a private page on claude.ai, where it can use your own connections. There you also get:
+
+- **Calendar**: the next 14 days from every Google Calendar, with quizzes and deadlines highlighted;
+- **Notion**: your recent pages, and search;
+- **Drive**: browse folders and search without leaving the hub, and add any folder to a space;
+- the same checklist, folders and timer on every device;
+- **Send to PC**: links you tap on one device show up on the other. One more tap there opens them.
+
+The first time, choose **Allow** for each connection. Only you can open the page unless you share it.
+None of this runs on the public website, and no keys are stored in these files. The code is in `js/live.js`,
+`js/live-drive.js` and `js/live-agenda.js`.
+
+### Moodle
+
+Moodle's deadlines reach the hub through Google Calendar:
+
+1. In Moodle, open **Calendar**, then **Import or export calendars > Export calendar**. Choose all events, then
+   the longest time range, and tap **Get calendar URL**. Copy the link.
+2. On a computer, open Google Calendar. Next to **Other calendars**, tap **+**, then **From URL**, and paste it.
+
+Google checks the link only every few hours, so new deadlines take a while to show. The link opens your
+calendar without a password: never share it or put it in `config.js`.
 
 ## Use the iPad as a controller for your PC
 
-1. On the PC, open Study Hub, choose **Link devices**, then **This is my PC**. It shows a code.
-2. On the iPad, open Study Hub, choose **Link devices** and type the code. You only do this once.
+1. On the PC, open the hub, choose **Link devices**, then **This is my PC**. It shows a code.
+2. On the iPad, open the hub, choose **Link devices** and type the code. You only do this once.
 
-Links and Drive searches you tap on the iPad now open on the PC, as long as Study Hub is open there.
-The photo, timer, courses and checklist stay the same on every linked device. The first time, the PC's
+Links and Drive searches you tap on the iPad now open on the PC, as long as the hub is open there.
+The photo, timer, folders and checklist stay the same on every linked device. The first time, the PC's
 browser may block the new tab: allow pop-ups for the site. Keep the code private, because anyone who has
 it can change your hub and open web pages on your PC.
 
@@ -85,7 +116,7 @@ files in this folder. Don't make a repository that also holds other projects pub
 
 To change something later, edit `config.js` on GitHub and commit. The site updates by itself.
 
-Anyone can read `config.js` on a public site, including your name, course names and folder links.
+Anyone can read `config.js` on a public site, including your name, folder names and folder links.
 A folder link does not give access to the folder unless you shared it with "Anyone with the link".
 
 ## Add it to the iPad Home Screen
@@ -101,15 +132,10 @@ It needs an internet connection to open.
 | `index.html`, `styles.css` | Page structure and look |
 | `js/store.js` | Saves your changes in the browser |
 | `js/drive.js` | Everything about Google Drive |
-| `js/courses.js`, `js/checklist.js`, `js/timer.js` | One panel each |
+| `js/folders.js`, `js/checklist.js`, `js/timer.js` | One panel each |
 | `js/scene.js`, `js/snow.js` | The photos and the falling snow |
 | `js/remote.js`, `server/relay.js` | Linking devices, and the relay between them |
 | `js/ui.js`, `js/app.js` | Shared helpers, and starting the page |
-
-**Later: a real Drive file browser.** Add Google sign-in and the Drive API calls to `js/drive.js`, and
-show the files from `js/courses.js`. `Hub.drive.folderId(url)` already turns a course's folder link
-into the ID the API needs. Google sign-in only works from a web address (GitHub Pages or localhost),
-not from a file opened directly.
 
 ## Photos
 

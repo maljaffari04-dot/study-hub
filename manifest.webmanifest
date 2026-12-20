@@ -1,7 +1,7 @@
 {
-  "name": "Study Hub",
-  "short_name": "Study Hub",
-  "description": "A personal study dashboard: courses, focus timer, checklist and quick links.",
+  "name": "My Hub",
+  "short_name": "My Hub",
+  "description": "A personal dashboard for Google Drive: folders, focus timer, checklist and quick links.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

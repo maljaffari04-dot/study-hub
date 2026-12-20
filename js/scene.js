@@ -1,5 +1,5 @@
-/* The full-screen photos: one for the home view and one for each course. Swipe the top area,
-   use the arrows, or tap a course card to change it. */
+/* The full-screen photos: one for each space and one for each folder in it. Swipe the top area,
+   use the arrows, or tap a folder card to change it. */
 Hub.scene = (() => {
   const { $, el } = Hub;
   const PHOTOS = ["peaks", "bridge", "falls", "forest", "lake", "night"]; // files in photos/
@@ -14,13 +14,21 @@ Hub.scene = (() => {
     img.srcset = [1280, 2560, 3840].map((w) => `${file(photo, w)} ${w}w`).join(", ");
   };
 
-  /** The photo for a course: its own from config.js, or the next one in the list. */
-  const photoFor = (course, index) =>
-    PHOTOS.includes(course.photo) ? course.photo : PHOTOS[1 + index % (PHOTOS.length - 1)];
+  const homePhoto = () => {
+    const { photo } = Hub.folders.currentSpace();
+    return PHOTOS.includes(photo) ? photo : PHOTOS[0];
+  };
+
+  /** The photo for a folder: its own from config.js, or the next one its space isn't using. */
+  function photoFor(folder, index) {
+    if (PHOTOS.includes(folder.photo)) return folder.photo;
+    const others = PHOTOS.filter((p) => p !== homePhoto());
+    return others[index % others.length];
+  }
 
   const scenes = () => [
-    { id: HOME, photo: PHOTOS[0] },
-    ...Hub.courses.items().map((c, i) => ({ id: c.id, photo: photoFor(c, i), course: c, number: i + 1 })),
+    { id: HOME, photo: homePhoto() },
+    ...Hub.folders.items().map((c, i) => ({ id: c.id, photo: photoFor(c, i), folder: c, number: i + 1 })),
   ];
 
   function currentIndex(list) {
@@ -48,21 +56,22 @@ Hub.scene = (() => {
   function render() {
     const list = scenes();
     const index = currentIndex(list);
-    const { course, photo, number } = list[index];
+    const { folder, photo, number } = list[index];
 
     showPhoto(photo, list[(index + 1) % list.length].photo);
-    $("scene-text").replaceChildren(...(course
-      ? [el("span", { className: "scene-number", textContent: String(number).padStart(2, "0") }), course.name]
-      : ["Your courses, focus time and today's tasks in one place."]));
-    $("scene-action").replaceChildren(...(course ? [Hub.courses.folderButton(course, "btn btn-primary")] : []));
-    $("open-drive").classList.toggle("btn-primary", !course);
+    $("space-label").textContent = Hub.folders.currentSpace().label;
+    $("scene-text").replaceChildren(...(folder
+      ? [el("span", { className: "scene-number", textContent: String(number).padStart(2, "0") }), folder.name]
+      : [Hub.liveAgenda.headline() || "Your whole Drive, uni and personal projects in one place."]));
+    $("scene-action").replaceChildren(...(folder ? [Hub.folders.folderButton(folder, "btn btn-primary")] : []));
+    $("open-drive").classList.toggle("btn-primary", !folder);
     $("scene-dots").replaceChildren(...list.map((s, i) => el("span", { className: i === index ? "dot is-on" : "dot" })));
   }
 
   function select(id) {
     Hub.store.data.scene = id;
     Hub.store.save();
-    Hub.courses.render();
+    Hub.folders.mark();
     render();
   }
 
@@ -70,7 +79,7 @@ Hub.scene = (() => {
     const list = scenes();
     const next = list[(currentIndex(list) + by + list.length) % list.length];
     select(next.id);
-    Hub.announce(next.course ? next.course.name : "Home view");
+    Hub.announce(next.folder ? next.folder.name : Hub.folders.currentSpace().name);
   }
 
   function initSwipe() {

@@ -1,5 +1,5 @@
 /* Links this device to your others through a small relay (server/relay.js).
-   - All linked devices share the same courses, checklist, timer and photo.
+   - All linked devices share the same spaces, folders, checklist, timer and photo.
    - A controller (iPad or phone) can open links on the PC instead of on itself.
    The link code is the only key, so it is long and random. */
 Hub.remote = (() => {
@@ -99,7 +99,7 @@ Hub.remote = (() => {
     } else if (message.t === "ack" && waiting.has(message.id)) {
       clearTimeout(waiting.get(message.id));
       waiting.delete(message.id);
-      Hub.toast(message.ok ? "Opened on your PC" : "Your PC blocked the new tab. Allow pop-ups for Study Hub there.");
+      Hub.toast(message.ok ? "Opened on your PC" : "Your PC blocked the new tab. Allow pop-ups for the hub there.");
     }
     render();
   }
@@ -125,7 +125,7 @@ Hub.remote = (() => {
     Hub.toast("Sending to your PC...");
     waiting.set(id, setTimeout(() => {
       waiting.delete(id);
-      Hub.toast("Your PC didn't answer. Is Study Hub open on it?");
+      Hub.toast("Your PC didn't answer. Is the hub open on it?");
     }, 6000));
   }
 
@@ -231,7 +231,7 @@ Hub.remote = (() => {
     if (isPc) $("link-code").textContent = pretty(link.code);
     if (linked) {
       $("link-open-on-pc").checked = link.openOnPc;
-      $("link-state").textContent = pcOnline ? "Your PC is connected." : "Your PC isn't connected. Open Study Hub on it.";
+      $("link-state").textContent = pcOnline ? "Your PC is connected." : "Your PC isn't connected. Open the hub on it.";
     }
   }
 
