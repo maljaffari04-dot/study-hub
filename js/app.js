@@ -19,18 +19,24 @@
       name))));
 
   Hub.courses.init();
+  Hub.scene.init();
+  Hub.snow.init();
   Hub.checklist.init();
   Hub.timer.init();
 
-  function refresh() {
+  /** Redraw everything from the saved data. */
+  Hub.refresh = () => {
     Hub.store.load();
     Hub.courses.render();
+    Hub.scene.render();
     Hub.checklist.render();
     Hub.timer.render();
     Hub.timer.tick();
-  }
+  };
+  Hub.remote.init();
+
   // Coming back to the app: it may be a new day, or the timer may have ended.
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) Hub.refresh(); });
   // Another tab changed something.
-  window.addEventListener("storage", (event) => { if (event.key === Hub.store.KEY) refresh(); });
+  window.addEventListener("storage", (event) => { if (event.key === Hub.store.KEY) Hub.refresh(); });
 })();

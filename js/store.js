@@ -9,22 +9,32 @@ Hub.store = (() => {
     tasks: { added: [], removed: [], edited: {} },
     ticks: { date: "", ids: [] },
     timer: { endAt: null, remainingMs: null }, // both null: not started
-    sessions: { date: "", count: 0 },
+    sessions: {}, // finished focus sessions per day, e.g. { "2026-3-9": 2 }
+    scene: "home", // the photo on screen: "home" or a course ID
   });
 
   let data = defaults();
+  let onSave = () => {};
+
+  /** Fill in anything missing, and upgrade data saved by an older version. */
+  function complete(saved) {
+    const full = { ...defaults(), ...saved };
+    const { date, count } = full.sessions;
+    if (date !== undefined) full.sessions = date ? { [date]: count } : {};
+    return full;
+  }
 
   /** Read the latest saved data (another tab may have changed it). */
   function load() {
     try {
       const saved = localStorage.getItem(KEY);
-      if (saved) data = { ...defaults(), ...JSON.parse(saved) };
+      if (saved) data = complete(JSON.parse(saved));
     } catch {
       // Storage is blocked or damaged: keep working with what is in memory.
     }
   }
 
-  function save() {
+  function write() {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
     } catch {
@@ -32,8 +42,19 @@ Hub.store = (() => {
     }
   }
 
+  function save() {
+    write();
+    onSave();
+  }
+
+  /** Take over data that came from a linked device. */
+  function replace(other) {
+    data = complete(other);
+    write();
+  }
+
   load();
-  return { KEY, load, save, get data() { return data; } };
+  return { KEY, load, save, replace, get data() { return data; }, set onSave(callback) { onSave = callback; } };
 })();
 
 /** Local calendar day, e.g. "2026-3-9". */

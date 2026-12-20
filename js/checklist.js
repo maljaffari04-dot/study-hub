@@ -43,6 +43,7 @@ Hub.checklist = (() => {
     const items = list.items();
     const done = items.filter((task) => ticks().ids.includes(task.id)).length;
     $("today-count").textContent = `${done} of ${items.length} done`;
+    $("today-bar").style.width = `${items.length ? (100 * done) / items.length : 0}%`;
   }
 
   function render() {

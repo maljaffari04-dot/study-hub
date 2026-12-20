@@ -8,22 +8,36 @@ Hub.courses = (() => {
   const smallButton = (text, label, onclick) =>
     el("button", { type: "button", className: "btn btn-small", textContent: text, "aria-label": label, onclick });
 
-  function card(course, index) {
+  /** "Open folder", or a button to add the link if there isn't one yet. */
+  function folderButton(course, className) {
     const url = Hub.cleanUrl(course.folderUrl);
-    const actions = el("div", { className: "course-actions" },
-      url
-        ? Hub.externalLink(url, `Open folder: ${course.name}`, "btn btn-small", "Open folder")
-        : smallButton("Add folder link", `Add folder link: ${course.name}`, () => openDialog(course)));
+    if (url) return Hub.externalLink(url, `Open folder: ${course.name}`, className, "Open folder");
+    return el("button", {
+      type: "button", className, textContent: "Add folder link",
+      "aria-label": `Add folder link: ${course.name}`, onclick: () => openDialog(course),
+    });
+  }
+
+  function card(course, index) {
+    const current = Hub.store.data.scene === course.id;
+    const actions = el("div", { className: "course-actions" }, folderButton(course, "btn btn-small"));
     if (editing) {
       actions.append(
         smallButton("Edit", `Edit ${course.name}`, () => openDialog(course)),
         smallButton("Remove", `Remove ${course.name}`, () => remove(course)));
     }
 
-    return el("li", { className: "course" },
+    return el("li", { className: current ? "course is-on" : "course" },
+      el("img", { className: "course-photo", alt: "", src: Hub.scene.thumb(Hub.scene.photoFor(course, index)) }),
+      el("button", {
+        type: "button", className: "course-pick", "aria-label": `Show ${course.name}`, "aria-pressed": String(current),
+        onclick: () => {
+          Hub.scene.select(current ? "home" : course.id);
+          $("course-list").children[index].querySelector(".course-pick").focus({ preventScroll: true });
+        },
+      }),
       el("span", { className: "course-number", textContent: String(index + 1).padStart(2, "0") }),
       el("h3", { textContent: course.name }),
-      ...(url ? [] : [el("p", { className: "muted", textContent: "No folder link yet" })]),
       actions);
   }
 
@@ -38,6 +52,7 @@ Hub.courses = (() => {
   /** Redraw, then put focus on the panel title because the pressed button is gone. */
   function renderAndFocus() {
     render();
+    Hub.scene.render();
     $("courses-title").focus();
   }
 
@@ -87,5 +102,5 @@ Hub.courses = (() => {
     render();
   }
 
-  return { init, render };
+  return { init, render, folderButton, items: () => list.items() };
 })();

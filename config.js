@@ -43,4 +43,7 @@ window.STUDY_HUB_CONFIG = {
   clearTicksDaily: true,
 
   focusMinutes: 25,
+
+  // Address of the relay that links your iPad and PC. Leave it as "" to hide "Link devices".
+  relayUrl: "",
 };

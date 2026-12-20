@@ -1,8 +1,9 @@
 /* Focus timer. It saves the finishing time instead of counting down in memory, so it stays
    right when iPad Safari pauses the page in the background or the page is reloaded. */
 Hub.timer = (() => {
-  const { $ } = Hub;
+  const { $, el } = Hub;
   let totalMs;
+  let weekShown = "";
   let audio;
 
   const saved = () => Hub.store.data.timer;
@@ -26,7 +27,7 @@ Hub.timer = (() => {
     if (!running() || remaining() > 0) return render();
     const day = Hub.dayKey(saved().endAt);
     const { sessions } = Hub.store.data;
-    Hub.store.data.sessions = { date: day, count: sessions.date === day ? sessions.count + 1 : 1 };
+    sessions[day] = (sessions[day] || 0) + 1;
     set(null, null);
     chime();
     Hub.toast("Focus session finished. Take a break.");
@@ -37,15 +38,38 @@ Hub.timer = (() => {
     const seconds = Math.ceil(left / 1000);
     const time = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
     const paused = !running() && saved().remainingMs !== null;
-    const { sessions } = Hub.store.data;
-    const count = sessions.date === Hub.dayKey() ? sessions.count : 0;
 
     $("timer-time").textContent = time;
     $("timer-ring").style.strokeDashoffset = 100 * (1 - Math.min(1, left / totalMs));
     $("timer-state").textContent = running() ? "Focusing" : paused ? "Paused" : "Ready";
     $("timer-toggle").textContent = running() ? "Pause" : paused ? "Resume" : "Start";
-    $("timer-sessions").textContent = `Finished sessions today: ${count}`;
+    renderWeek();
     document.title = running() ? `${time} - Study Hub` : "Study Hub";
+  }
+
+  /** Finished sessions for the last seven days, from your own saved history. */
+  function renderWeek() {
+    const { sessions } = Hub.store.data;
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - 6 + i);
+      return { name: date.toLocaleDateString("en", { weekday: "long" }), count: sessions[Hub.dayKey(date)] || 0 };
+    });
+    const key = days.map((d) => d.name + d.count).join();
+    if (key === weekShown) return; // this runs four times a second
+    weekShown = key;
+
+    const most = Math.max(4, ...days.map((d) => d.count));
+    $("timer-sessions").textContent = `${days[6].count} finished today`;
+    $("timer-week").setAttribute("aria-label",
+      `Finished sessions, last seven days: ${days.map((d) => `${d.name} ${d.count}`).join(", ")}`);
+    $("timer-week").replaceChildren(...days.map(({ name, count }, i) => {
+      const bar = el("span", { className: "week-bar" });
+      bar.style.height = `${(100 * count) / most}%`;
+      return el("span", { className: i === 6 ? "week-day is-today" : "week-day" },
+        el("span", { className: "week-track" }, bar),
+        el("span", { textContent: count || name.charAt(0) }));
+    }));
   }
 
   function tick() {
