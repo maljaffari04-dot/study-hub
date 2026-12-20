@@ -50,6 +50,10 @@ python -m http.server 5180
 
 ## Put it online free with GitHub Pages
 
+This is already done: the site is at https://maljaffari04-dot.github.io/study-hub/ and its files are at
+https://github.com/maljaffari04-dot/study-hub. To change your links for all your devices, open `config.js`
+there, tap the pencil, edit and commit. The steps below are only for setting it up again somewhere else.
+
 With a free GitHub account, Pages needs a **public** repository. Use a new one that holds only the
 files in this folder. Don't make a repository that also holds other projects public.
 
